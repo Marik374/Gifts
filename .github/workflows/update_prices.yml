@@ -20,6 +20,9 @@ jobs:
       - name: Install dependencies
         run: pip install -r scraper/requirements.txt
 
+      - name: Debug list files
+        run: ls -la scraper/
+
       - name: Fetch prices and update sheet
         env:
           THERMOS_API_TOKEN: ${{ secrets.THERMOS_API_TOKEN }}
