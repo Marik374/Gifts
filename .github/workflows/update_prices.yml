@@ -1,0 +1,28 @@
+name: Update gift prices
+
+on:
+  schedule:
+    - cron: "0 * * * *"   # раз в час
+  workflow_dispatch: {}    # + кнопка "Run workflow" вручную
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r scraper/requirements.txt
+
+      - name: Fetch prices and update sheet
+        env:
+          THERMOS_API_TOKEN: ${{ secrets.THERMOS_API_TOKEN }}
+          GOOGLE_SHEET_ID: ${{ secrets.GOOGLE_SHEET_ID }}
+          GOOGLE_CREDENTIALS_JSON: ${{ secrets.GOOGLE_CREDENTIALS_JSON }}
+        run: python scraper/fetch_prices.py
