@@ -1,0 +1,28 @@
+name: Update sticker prices
+
+on:
+  schedule:
+    - cron: "15 * * * *"   # каждый час в 15 минут (сдвинуто от гифтов, чтобы не пересекаться)
+  workflow_dispatch:         # позволяет запускать вручную из вкладки Actions
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r scraper/requirements-stickers.txt
+
+      - name: Run sticker scraper
+        env:
+          GOOGLE_SHEET_ID: ${{ secrets.GOOGLE_SHEET_ID }}
+          GOOGLE_CREDENTIALS_JSON: ${{ secrets.GOOGLE_CREDENTIALS_JSON }}
+          DUNE_API_KEY: ${{ secrets.DUNE_API_KEY }}
+        run: python scraper/fetch_sticker_prices.py
